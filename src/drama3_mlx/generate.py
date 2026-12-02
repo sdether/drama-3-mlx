@@ -218,6 +218,7 @@ def generate_long_speech(
     *,
     prompt_texts: Sequence[str] = (),
     prompt_tokens: Sequence[mx.array] = (),
+    system_prompt: Optional[str] = None,
     temperature: float = 1.0,
     top_k: int = 30,
     top_p: float = 0.95,
@@ -242,6 +243,7 @@ def generate_long_speech(
             prompt_texts=prompt_texts,
             prompt_tokens=prompt_tokens,
             history=chosen_history,
+            system_prompt=system_prompt,
         )
 
         codes, _ = generate_drama3(

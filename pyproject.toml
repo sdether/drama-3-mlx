@@ -47,6 +47,9 @@ all = [
     "scipy>=1.10.0",
     "librosa>=0.10.0"
 ]
+dialog = [
+    "pedalboard>=0.9.0"
+]
 test = [
     "pytest>=7.0.0"
 ]

@@ -72,6 +72,7 @@ def build_drama3_prompt(
     prompt_texts: Sequence[str] = (),
     prompt_tokens: Sequence[mx.array] = (),
     history: Sequence[Tuple[str, mx.array]] = (),
+    system_prompt: Optional[str] = None,
 ) -> mx.array:
     """Build prompt rows of shape [rows, 1 + num_codebooks].
     Text rows are [token_id, 0, ..., 0].
@@ -84,6 +85,8 @@ def build_drama3_prompt(
         raise InvalidInputError("every reference needs both a transcript and codes")
 
     validate_drama3_text(text, "text")
+    if system_prompt is not None:
+        validate_drama3_text(system_prompt, "system_prompt")
 
     def check_codes(codes: mx.array, location: str) -> None:
         if (
@@ -97,7 +100,9 @@ def build_drama3_prompt(
 
     segments: List[Union[str, mx.array]] = [
         "<|im_start|>system\n",
-        DRAMA3_REFERENCE_INSTRUCTION if len(prompt_tokens) > 0 else DRAMA3_TTS_INSTRUCTION,
+        system_prompt.strip()
+        if system_prompt is not None
+        else (DRAMA3_REFERENCE_INSTRUCTION if len(prompt_tokens) > 0 else DRAMA3_TTS_INSTRUCTION),
     ]
 
     for index, (transcript, codes) in enumerate(zip(prompt_texts, prompt_tokens), 1):

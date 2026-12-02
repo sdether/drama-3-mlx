@@ -13,6 +13,7 @@ from tokenizers import Tokenizer
 from drama3_mlx.backbone import FishOmniBackbone
 from drama3_mlx.codec import DAC, build_ae
 from drama3_mlx.config import Drama3Config
+from drama3_mlx.memory import prepare as prepare_memory
 from drama3_mlx.generate import (
     generate_drama3,
     generate_drama3_stream,
@@ -67,10 +68,14 @@ class Drama3Model(nn.Module):
         cls,
         model_path_or_repo: str | Path,
         dtype: mx.Dtype = mx.bfloat16,
+        force: bool = False,
     ) -> Drama3Model:
         model_dir = Path(model_path_or_repo).expanduser()
         if not model_dir.is_dir():
             raise FileNotFoundError(f"Model directory not found: {model_dir}")
+
+        # Fail early (instead of hanging the machine) if memory is short; cap MLX usage.
+        prepare_memory(model_dir, force=force)
 
         config = Drama3Config.from_pretrained(model_dir)
 
@@ -157,6 +162,7 @@ class Drama3Model(nn.Module):
         *,
         ref_audio: Optional[Union[str, Path, np.ndarray]] = None,
         ref_text: Optional[str] = None,
+        system_prompt: Optional[str] = None,
         temperature: float = 1.0,
         top_k: int = 30,
         top_p: float = 0.95,
@@ -178,6 +184,7 @@ class Drama3Model(nn.Module):
             text,
             prompt_texts=prompt_texts,
             prompt_tokens=prompt_tokens,
+            system_prompt=system_prompt,
             temperature=temperature,
             top_k=top_k,
             top_p=top_p,
@@ -190,6 +197,7 @@ class Drama3Model(nn.Module):
         *,
         ref_audio: Optional[Union[str, Path, np.ndarray]] = None,
         ref_text: Optional[str] = None,
+        system_prompt: Optional[str] = None,
         chunk_frames: int = 10,
         temperature: float = 1.0,
         top_k: int = 30,
@@ -213,6 +221,7 @@ class Drama3Model(nn.Module):
             config=self.config,
             prompt_texts=prompt_texts,
             prompt_tokens=prompt_tokens,
+            system_prompt=system_prompt,
         )
 
         yield from generate_drama3_stream(
